@@ -15,7 +15,7 @@ jobs:
 
       - id: install-pipenv
         name: Install pipenv
-        run: pipx install pipenv
+        run: pipx install "pipenv==2025.0.4"
         shell: bash
 
       - id: install-python
