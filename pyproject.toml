@@ -1,0 +1,22 @@
+[project]
+name = "metar-weather-bot"
+version = "0.1.0"
+description = "Post LAX weather reports to Mastodon"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "click",
+    "mastodon-py",
+    "python-metar",
+    "pytz",
+    "requests",
+    "retry",
+    "rich",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit",
+    "ruff",
+    "ty",
+]
