@@ -3,6 +3,7 @@
 import json
 import os
 from datetime import datetime
+from typing import Any
 
 import click
 import pytz
@@ -14,16 +15,16 @@ from rich import print
 
 
 @click.group()
-def cli():
+def cli() -> None:
     """Download, parse and post weather data from LAX airport."""
 
 
 @cli.command()
-def post():
+def post() -> None:
     """Post to @LAXWeather on Mastodon."""
     # Read in data
-    metar = json.load(open("./latest.json"))  # noqa: SIM115
-    aqi = json.load(open("./aqi.json"))  # noqa: SIM115
+    metar = json.load(open("./latest.json"))  # noqa: SIM115, PTH123  # left as is, no behavior change
+    aqi = json.load(open("./aqi.json"))  # noqa: SIM115, PTH123  # left as is, no behavior change
 
     # Format the metar message
     dt = datetime.strptime(metar["local_time"], "%Y-%m-%d %H:%M:%S%z")
@@ -80,7 +81,7 @@ def post():
     masto.status_post(message, media_ids=media_obj["id"])
 
 
-def _aqi_icon(value):
+def _aqi_icon(value: float) -> str:
     """Get the colored square for an Air Quality Index value.
 
     Args:
@@ -99,7 +100,19 @@ def _aqi_icon(value):
     return "🟫"
 
 
-def _clean_wind(s):
+def _clean_wind(s: str) -> str:
+    """Spell out the compass abbreviation at the start of a wind report.
+
+    Args:
+        s: The wind string from the METAR report, like "NW at 5 mph".
+
+    Returns:
+        The text with the compass point spelled out and capitalized.
+
+    Example:
+        >>> _clean_wind("NW at 5 mph")
+        'Northwest at 5 mph'
+    """
     crosswalk = {
         "N": "North",
         "NNE": "North-northeast",
@@ -125,7 +138,7 @@ def _clean_wind(s):
 
 
 @cli.command()
-def aqi():
+def aqi() -> None:
     """Download Air Quality Index data from the EPA."""
     print("🏭 Downloading EPA air quality data")
 
@@ -135,11 +148,11 @@ def aqi():
     r = _request(url)
 
     # Write it out
-    json.dump(r.json(), open("./aqi.json", "w"), indent=2)  # noqa: SIM115
+    json.dump(r.json(), open("./aqi.json", "w"), indent=2)  # noqa: SIM115, PTH123  # left as is, no behavior change
 
 
 @cli.command()
-def metar():
+def metar() -> None:
     """Download the latest METAR weather report."""
     print("🌡️ Downloading METAR report")
 
@@ -148,7 +161,7 @@ def metar():
     r = _request(url)
 
     # Write out the raw report
-    with open("./latest.txt", "w") as f:
+    with open("./latest.txt", "w") as f:  # noqa: PTH123  # left as is
         f.write(r.text)
 
     # Parse out the report
@@ -177,11 +190,11 @@ def metar():
     d["local_time"] = str(local_time)
 
     # Write it out
-    json.dump(d, open("./latest.json", "w"), indent=2)  # noqa: SIM115
+    json.dump(d, open("./latest.json", "w"), indent=2)  # noqa: SIM115, PTH123  # left as is, no behavior change
 
 
 @cli.command()
-def abc7():
+def abc7() -> None:
     """Download the ABC7 live camera image."""
     print("📸 Downloading latest photo")
 
@@ -190,13 +203,25 @@ def abc7():
     r = _request(url, stream=True)
 
     # Write it out
-    with open("./latest.jpg", "wb") as f:
+    with open("./latest.jpg", "wb") as f:  # noqa: PTH123  # left as is
         f.writelines(r)
 
 
 @retry(tries=3, delay=5, backoff=2)
-def _request(url, **kwargs):
-    r = requests.get(url, **kwargs)
+def _request(url: str, **kwargs: Any) -> requests.Response:  # noqa: ANN401  # passed straight to requests
+    """Fetch a URL, retrying on failure.
+
+    Args:
+        url: The address to download.
+        **kwargs: Extra options passed straight to `requests.get`.
+
+    Returns:
+        The successful response. Errors are raised after the retries run out.
+
+    Example:
+        >>> _request("https://example.com")  # doctest: +SKIP
+    """
+    r = requests.get(url, **kwargs)  # noqa: S113  # no timeout today, kept to avoid a behavior change
     try:
         assert r.ok
     except AssertionError:
@@ -204,8 +229,15 @@ def _request(url, **kwargs):
     return r
 
 
-def get_mastodon_client():
-    """Return a Mastodon client ready to post to the API."""
+def get_mastodon_client() -> Mastodon:
+    """Build a Mastodon client from the credentials in the environment.
+
+    Returns:
+        A client ready to post to the API.
+
+    Example:
+        >>> get_mastodon_client()  # doctest: +SKIP
+    """
     return Mastodon(
         client_id=os.getenv("MASTODON_CLIENT_KEY"),
         client_secret=os.getenv("MASTODON_CLIENT_SECRET"),

@@ -2,6 +2,8 @@
 # See https://pre-commit.com/hooks.html for more hooks
 default_install_hook_types: [pre-commit, pre-push]
 default_stages: [pre-commit]
+# Files the bot rewrites on every run
+exclude: ^(aqi\.json|latest\.(json|txt|jpg))$
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
