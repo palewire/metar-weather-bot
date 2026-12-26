@@ -7,7 +7,6 @@ from datetime import datetime
 import click
 import pytz
 import requests
-import twitter
 from mastodon import Mastodon
 from metar import Metar
 from retry import retry
@@ -21,7 +20,7 @@ def cli():
 
 @cli.command()
 def post():
-    """Post a tweet to @LAXWeatherBot on Twitter and @LAXWeather on Mastodon."""
+    """Post to @LAXWeather on Mastodon."""
     # Read in data
     metar = json.load(open("./latest.json"))  # noqa: SIM115
     aqi = json.load(open("./aqi.json"))  # noqa: SIM115
@@ -73,14 +72,7 @@ def post():
     message += "\n#CAwx"
 
     # Post the message
-    # print("🐦 Posting to @LAXWeatherBot on Twitter")
-    # print(f"Tweet is {len(message)} characters long.")
-    # tw = get_twitter_client()
-    # io = open("latest.jpg", "rb")
-    # media_id = tw.UploadMediaSimple(io)
     alt_text = "A screen capture from the @ABC7 web camera at LAX airport"
-    # tw.PostMediaMetadata(media_id, alt_text)
-    # tw.PostUpdate(message, media=[media_id])
 
     print("🐘 Posting to @LAXWeather on Mastodon")
     masto = get_mastodon_client()
@@ -164,15 +156,15 @@ def metar():
 
     d = {}
 
-    d["temperature"] = obs.temp.string("F")
-    d["dewpoint"] = obs.dewpt.string("F")
+    d["temperature"] = obs.temp.string("F") if obs.temp else None
+    d["dewpoint"] = obs.dewpt.string("F") if obs.dewpt else None
     d["wind"] = obs.wind()
     d["visibility"] = obs.visibility()
     if obs.runway:
         d["runway"] = obs.runway_visual_range()
     else:
         d["runway"] = None
-    d["pressure"] = obs.press.string("mb")
+    d["pressure"] = obs.press.string("mb") if obs.press else None
     d["sky"] = obs.sky_conditions()
     if obs.precip_1hr:
         d["precipitation"] = obs.precip_1hr.string("in")
@@ -180,6 +172,7 @@ def metar():
         d["precipitation"] = None
 
     local_tz = pytz.timezone("America/Los_Angeles")
+    assert obs.time, "METAR report has no observation time"
     local_time = obs.time.replace(tzinfo=pytz.utc).astimezone(local_tz)
     d["local_time"] = str(local_time)
 
@@ -209,16 +202,6 @@ def _request(url, **kwargs):
     except AssertionError:
         r.raise_for_status()
     return r
-
-
-def get_twitter_client():
-    """Return a Twitter client ready to post to the API."""
-    return twitter.Api(
-        consumer_key=os.getenv("TWITTER_CONSUMER_KEY"),
-        consumer_secret=os.getenv("TWITTER_CONSUMER_SECRET"),
-        access_token_key=os.getenv("TWITTER_ACCESS_TOKEN_KEY"),
-        access_token_secret=os.getenv("TWITTER_ACCESS_TOKEN_SECRET"),
-    )
 
 
 def get_mastodon_client():

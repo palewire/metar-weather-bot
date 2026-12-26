@@ -1,1 +1,1 @@
-A Twitter bot that posts the latest METAR and EPA weather report for LAX airport to [@LAXWeatherBot](https://twitter.com/LAXWeatherBot)
+A Mastodon bot that posts the latest METAR and EPA weather report for LAX airport to [@LAXweather](https://mastodon.palewi.re/@LAXweather)

@@ -2,9 +2,6 @@
 // README at: https://github.com/devcontainers/templates/tree/main/src/python
 {
 	"name": "Python 3",
-	"image": "mcr.microsoft.com/devcontainers/python:0-3.9",
-	"features": {
-		"ghcr.io/devcontainers-contrib/features/pipenv:1": {}
-	},
-	"postCreateCommand": "pipenv sync --dev"
+	"image": "mcr.microsoft.com/devcontainers/python:3.13",
+	"postCreateCommand": "pipx install uv && uv sync"
 }
