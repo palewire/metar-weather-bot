@@ -1,4 +1,5 @@
 """A command-line interface for metar-weather-bot."""
+
 import json
 import os
 from datetime import datetime
@@ -16,15 +17,14 @@ from rich import print
 @click.group()
 def cli():
     """Download, parse and post weather data from LAX airport."""
-    pass
 
 
 @cli.command()
 def post():
     """Post a tweet to @LAXWeatherBot on Twitter and @LAXWeather on Mastodon."""
     # Read in data
-    metar = json.load(open("./latest.json"))
-    aqi = json.load(open("./aqi.json"))
+    metar = json.load(open("./latest.json"))  # noqa: SIM115
+    aqi = json.load(open("./aqi.json"))  # noqa: SIM115
 
     # Format the metar message
     dt = datetime.strptime(metar["local_time"], "%Y-%m-%d %H:%M:%S%z")
@@ -62,7 +62,7 @@ def post():
     # Add EPA air quality data
     try:
         pm25 = next(d for d in aqi if d["ParameterName"] == "PM2.5")
-    except:
+    except Exception:  # noqa: BLE001
         print("EPA data retrieval failed")
         pm25 = None
     if pm25 and len(message) < 250:
@@ -96,7 +96,7 @@ def post():
     print("🐘 Posting to @LAXWeather on Mastodon")
     masto = get_mastodon_client()
     media_obj = masto.media_post("./latest.jpg", description=alt_text)
-    masto.status_post(message, media_ids=media_obj['id'])
+    masto.status_post(message, media_ids=media_obj["id"])
 
 
 def _clean_wind(s):
@@ -135,7 +135,7 @@ def aqi():
     r = _request(url)
 
     # Write it out
-    json.dump(r.json(), open("./aqi.json", "w"), indent=2)
+    json.dump(r.json(), open("./aqi.json", "w"), indent=2)  # noqa: SIM115
 
 
 @cli.command()
@@ -176,7 +176,7 @@ def metar():
     d["local_time"] = str(local_time)
 
     # Write it out
-    json.dump(d, open("./latest.json", "w"), indent=2)
+    json.dump(d, open("./latest.json", "w"), indent=2)  # noqa: SIM115
 
 
 @cli.command()
@@ -190,8 +190,7 @@ def abc7():
 
     # Write it out
     with open("./latest.jpg", "wb") as f:
-        for chunk in r:
-            f.write(chunk)
+        f.writelines(r)
 
 
 @retry(tries=3, delay=5, backoff=2)
