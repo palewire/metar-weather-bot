@@ -61,24 +61,13 @@ def post():
 
     # Add EPA air quality data
     try:
-        pm25 = next(d for d in aqi if d["ParameterName"] == "PM2.5")
+        pm25 = next(d for d in aqi if d["parameterName"] == "PM2.5")
     except Exception:  # noqa: BLE001
         print("EPA data retrieval failed")
         pm25 = None
-    if pm25 and len(message) < 250:
-        category = pm25["Category"]["Number"]
-        if category == 1:
-            message += f"🟩 {pm25['AQI']} AQI\n"
-        elif category == 2:
-            message += f"🟨 {pm25['AQI']} AQI\n"
-        elif category == 3:
-            message += f"🟧 {pm25['AQI']} AQI\n"
-        elif category == 4:
-            message += f"🟥 {pm25['AQI']} AQI\n"
-        elif category == 5:
-            message += f"🟪 {pm25['AQI']} AQI\n"
-        elif category == 6:
-            message += f"🟫 {pm25['AQI']} AQI\n"
+    if pm25 and pm25["nowcastAQI"] is not None and len(message) < 250:
+        value = pm25["nowcastAQI"]
+        message += f"{_aqi_icon(value)} {value} AQI\n"
 
     # Tack on some hashtags
     message += "\n#CAwx"
@@ -97,6 +86,25 @@ def post():
     masto = get_mastodon_client()
     media_obj = masto.media_post("./latest.jpg", description=alt_text)
     masto.status_post(message, media_ids=media_obj["id"])
+
+
+def _aqi_icon(value):
+    """Get the colored square for an Air Quality Index value.
+
+    Args:
+        value: The AQI reading.
+
+    Returns:
+        The emoji for the EPA category the reading falls in.
+
+    Example:
+        >>> _aqi_icon(42)
+        '🟩'
+    """
+    for limit, icon in ((50, "🟩"), (100, "🟨"), (150, "🟧"), (200, "🟥"), (300, "🟪")):
+        if value <= limit:
+            return icon
+    return "🟫"
 
 
 def _clean_wind(s):
@@ -131,7 +139,7 @@ def aqi():
 
     # Download the data
     api_key = os.getenv("EPA_API_KEY")
-    url = f"https://www.airnowapi.org/aq/observation/zipCode/current/?format=application/json&zipCode=90045&distance=25&API_KEY={api_key}"
+    url = f"https://www.airnowapi.org/aq/observation/current/ziplatlong/?format=application/json&zipCode=90045&API_KEY={api_key}"
     r = _request(url)
 
     # Write it out
