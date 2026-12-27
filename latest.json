@@ -1,11 +1,11 @@
 {
-  "temperature": "50.0 F",
+  "temperature": "52.0 F",
   "dewpoint": "35.1 F",
-  "wind": "ESE at 3 knots",
+  "wind": "E at 3 knots",
   "visibility": "10 miles",
   "runway": null,
-  "pressure": "1022.7 mb",
+  "pressure": "1023.4 mb",
   "sky": "clear",
   "precipitation": null,
-  "local_time": "2026-12-27 05:53:00-08:00"
+  "local_time": "2026-12-27 07:53:00-08:00"
 }
