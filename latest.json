@@ -1,11 +1,11 @@
 {
   "temperature": "55.0 F",
   "dewpoint": "53.1 F",
-  "wind": "E at 10 knots",
+  "wind": "E at 8 knots",
   "visibility": "7 miles",
   "runway": null,
-  "pressure": "1015.9 mb",
-  "sky": "scattered clouds at 700 feet; scattered clouds at 1400 feet; overcast at 3200 feet",
-  "precipitation": "0.00in",
-  "local_time": "2026-12-30 05:53:00-08:00"
+  "pressure": "1016.6 mb",
+  "sky": "broken clouds at 3900 feet; broken clouds at 5000 feet; overcast at 8000 feet",
+  "precipitation": "0.01in",
+  "local_time": "2026-12-30 07:53:00-08:00"
 }
