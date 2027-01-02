@@ -1,11 +1,11 @@
 {
   "temperature": "52.0 F",
-  "dewpoint": "50.0 F",
-  "wind": "E at 6 knots",
+  "dewpoint": "48.9 F",
+  "wind": "E at 3 knots",
   "visibility": "10 miles",
   "runway": null,
-  "pressure": "1001.0 mb",
-  "sky": "a few clouds at 1000 feet; broken clouds at 3600 feet",
-  "precipitation": null,
-  "local_time": "2027-01-01 23:53:00-08:00"
+  "pressure": "1002.4 mb",
+  "sky": "overcast at 3000 feet",
+  "precipitation": "0.00in",
+  "local_time": "2027-01-02 01:53:00-08:00"
 }
